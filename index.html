@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Untuk Kamu yang Spesial</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Nunito:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #FBF7F4;
+      --bg-warm: #F5EDE8;
+      --fg: #4A3F3A;
+      --muted: #8B7E78;
+      --accent: #8B3A3A;
+      --accent-light: #C48484;
+      --pink: #E8B4B8;
+      --pink-soft: #F2D5D8;
+      --cream: #FDF8F5;
+      --gold: #C9A86C;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      overflow-x: hidden;
+    }
+
+    .font-display {
+      font-family: 'Cormorant Garamond', serif;
+    }
+
+    /* Opening Screen */
+    #opening {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: linear-gradient(135deg, var(--bg) 0%, var(--bg-warm) 50%, var(--pink-soft) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    #opening.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(1.1);
+    }
+
+    .envelope {
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.4s ease;
+      width: 200px;
+      margin: 0 auto;
+    }
+
+    .envelope:hover {
+      transform: translateY(-8px);
+    }
+
+    .envelope-body {
+      width: 200px;
+      height: 140px;
+      background: linear-gradient(145deg, var(--pink) 0%, var(--accent-light) 100%);
+      border-radius: 8px;
+      position: relative;
+      box-shadow: 0 20px 60px rgba(139, 58, 58, 0.2);
+    }
+
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 70px;
+      background: linear-gradient(145deg, var(--accent-light) 0%, var(--pink) 100%);
+      clip-path: polygon(0 0, 50% 100%, 100% 0);
+      transform-origin: top center;
+      transition: transform 0.6s ease;
+    }
+
+    .envelope:hover .envelope-flap {
+      transform: rotateX(180deg);
+    }
+
+    .envelope-heart {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 40px;
+      height: 40px;
+      animation: pulse-heart 1.5s ease-in-out infinite;
+    }
+
+    @keyframes pulse-heart {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); }
+      50% { transform: translate(-50%, -50%) scale(1.15); }
+    }
+
+    /* Floating Hearts */
+    .floating-heart {
+      position: absolute;
+      opacity: 0.4;
+      animation: float-up 8s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes float-up {
+      0%, 100% { transform: translateY(0) rotate(0deg); opacity: 0.4; }
+      50% { transform: translateY(-30px) rotate(10deg); opacity: 0.7; }
+    }
+
+    /* Main Content */
+    #main-content {
+      opacity: 0;
+      transition: opacity 0.8s ease 0.3s;
+    }
+
+    #main-content.visible {
+      opacity: 1;
+    }
+
+    /* Section styling */
+    section {
+      min-height: 100vh;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .section-bg {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    /* Reveal animations */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .reveal.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+    .reveal-delay-4 { transition-delay: 0.4s; }
+    .reveal-delay-5 { transition-delay: 0.5s; }
+
+    /* Timeline */
+    .timeline-line {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: linear-gradient(to bottom, transparent, var(--pink), var(--accent-light), transparent);
+    }
+
+    .timeline-item {
+      position: relative;
+      padding: 2rem 0;
+    }
+
+    .timeline-dot {
+      width: 16px;
+      height: 16px;
+      background: var(--accent);
+      border-radius: 50%;
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      top: 2.5rem;
+      box-shadow: 0 0 20px rgba(139, 58, 58, 0.4);
+      z-index: 2;
+    }
+
+    /* Moment cards */
+    .moment-card {
+      background: var(--cream);
+      border-radius: 16px;
+      padding: 1.5rem;
+      box-shadow: 0 4px 20px rgba(139, 58, 58, 0.08);
+      border: 1px solid var(--pink-soft);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      cursor: pointer;
+    }
+
+    .moment-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 40px rgba(139, 58, 58, 0.15);
+    }
+
+    .moment-card.opened {
+      border-color: var(--pink);
+    }
+
+    /* Liked things */
+    .like-tag {
+      display: inline-block;
+      background: var(--pink-soft);
+      color: var(--accent);
+      padding: 0.5rem 1rem;
+      border-radius: 20px;
+      margin: 0.25rem;
+      font-size: 0.9rem;
+      transition: all 0.3s ease;
+      cursor: default;
+    }
+
+    .like-tag:hover {
+      background: var(--pink);
+      transform: scale(1.05);
+    }
+
+    /* Surprise section */
+    #surprise-section {
+      max-height: 0;
+      overflow: hidden;
+      opacity: 0;
+      transition: max-height 1s ease, opacity 0.8s ease, padding 0.8s ease;
+    }
+
+    #surprise-section.revealed {
+      max-height: 2000px;
+      opacity: 1;
+    }
+
+    /* Secret button */
+    .secret-btn {
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-light) 100%);
+      color: var(--cream);
+      border: none;
+      padding: 1rem 2rem;
+      border-radius: 30px;
+      font-family: inherit;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 8px 30px rgba(139, 58, 58, 0.3);
+    }
+
+    .secret-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 40px rgba(139, 58, 58, 0.4);
+    }
+
+    .secret-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* Confetti */
+    .confetti {
+      position: fixed;
+      pointer-events: none;
+      z-index: 1000;
+    }
+
+    .heart-confetti {
+      position: absolute;
+      animation: confetti-fall 3s ease-out forwards;
+    }
+
+    @keyframes confetti-fall {
+      0% { transform: translateY(-100vh) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+    }
+
+    /* Photo frame */
+    .photo-frame {
+      background: var(--cream);
+      padding: 0.5rem;
+      border-radius: 8px;
+      box-shadow: 0 4px 20px rgba(139, 58, 58, 0.1);
+      transform: rotate(-2deg);
+      transition: transform 0.3s ease;
+    }
+
+    .photo-frame:hover {
+      transform: rotate(0deg) scale(1.02);
+    }
+
+    .photo-placeholder {
+      background: linear-gradient(135deg, var(--pink-soft) 0%, var(--pink) 100%);
+      width: 100%;
+      aspect-ratio: 4/3;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+    }
+
+    /* Letter styling */
+    .letter-paper {
+      background: var(--cream);
+      padding: 2rem;
+      border-radius: 4px;
+      box-shadow: 0 8px 40px rgba(139, 58, 58, 0.1);
+      position: relative;
+    }
+
+    .letter-paper::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--pink), var(--accent-light), var(--pink));
+    }
+
+    /* Decorative elements */
+    .deco-blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      pointer-events: none;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .timeline-line {
+        left: 20px;
+      }
+      .timeline-dot {
+        left: 20px;
+      }
+    }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* Scroll indicator */
+    .scroll-indicator {
+      animation: bounce 2s ease-in-out infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(10px); }
+    }
+
+    /* Typewriter effect */
+    .typewriter {
+      overflow: hidden;
+      border-right: 2px solid var(--accent);
+      white-space: nowrap;
+      animation: typing 3s steps(40) forwards, blink 0.8s step-end infinite;
+    }
+
+    @keyframes typing {
+      from { width: 0; }
+      to { width: 100%; }
+    }
+
+    @keyframes blink {
+      50% { border-color: transparent; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Opening Screen -->
+  <div id="opening">
+    <!-- Floating background hearts -->
+    <svg class="floating-heart" style="top: 10%; left: 10%; width: 30px;" viewBox="0 0 24 24" fill="var(--pink)">
+      <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+    </svg>
+    <svg class="floating-heart" style="top: 20%; right: 15%; width: 20px; animation-delay: 1s;" viewBox="0 0 24 24" fill="var(--accent-light)">
+      <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+    </svg>
+    <svg class="floating-heart" style="bottom: 30%; left: 8%; width: 25px; animation-delay: 2s;" viewBox="0 0 24 24" fill="var(--pink)">
+      <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+    </svg>
+    <svg class="floating-heart" style="bottom: 15%; right: 20%; width: 35px; animation-delay: 0.5s;" viewBox="0 0 24 24" fill="var(--accent-light)">
+      <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+    </svg>
+
+    <div class="text-center px-6">
+      <p class="text-lg mb-8 text-[var(--muted)] tracking-wide">Ada sesuatu yang ingin kusampaikan...</p>
+      
+      <div class="envelope" id="openEnvelope" role="button" tabindex="0" aria-label="Buka amplop">
+        <div class="envelope-body">
+          <div class="envelope-flap"></div>
+          <svg class="envelope-heart" viewBox="0 0 24 24" fill="white">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+          </svg>
+        </div>
+      </div>
+
+      <p class="mt-8 text-sm text-[var(--muted)]">Sentuh untuk membuka</p>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div id="main-content">
+    <!-- Hero Section -->
+    <section class="relative flex items-center justify-center" style="min-height: 100vh;">
+      <div class="section-bg">
+        <div class="deco-blob" style="width: 400px; height: 400px; background: var(--pink-soft); top: 10%; right: -10%;"></div>
+        <div class="deco-blob" style="width: 300px; height: 300px; background: var(--pink); bottom: 10%; left: -5%;"></div>
+      </div>
+      
+      <div class="relative z-10 text-center px-6 max-w-2xl mx-auto">
+        <div class="reveal">
+          <p class="text-[var(--accent)] tracking-[0.3em] text-sm mb-4">HARI VALENTINE 2026</p>
+        </div>
+        <h1 class="font-display text-5xl md:text-7xl font-semibold text-[var(--fg)] mb-6 reveal reveal-delay-1">
+          Untukmu,<br>
+          <span class="italic text-[var(--accent)]">Yang Selalu</span><br>
+          Di Hati
+        </h1>
+        <p class="text-lg text-[var(--muted)] mb-12 reveal reveal-delay-2">
+          Ini bukan sekadar ucapan. Ini adalah ruang kecil yang kubuat khusus untukmu.
+        </p>
+        <div class="scroll-indicator reveal reveal-delay-3">
+          <svg class="w-6 h-6 mx-auto text-[var(--accent)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"/>
+          </svg>
+          <p class="text-xs text-[var(--muted)] mt-2">Gulir untuk menjelajahi</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Story Section -->
+    <section class="relative py-24" style="background: var(--bg-warm);">
+      <div class="max-w-4xl mx-auto px-6">
+        <div class="text-center mb-16">
+          <p class="text-[var(--accent)] tracking-wider text-sm mb-2 reveal">BAGIAN 1</p>
+          <h2 class="font-display text-4xl md:text-5xl text-[var(--fg)] reveal reveal-delay-1">Cerita Kita</h2>
+          <p class="text-[var(--muted)] mt-4 reveal reveal-delay-2">Perjalanan yang tidak akan ku lupakan</p>
+        </div>
+
+        <div class="relative">
+          <div class="timeline-line hidden md:block"></div>
+
+          <!-- Timeline items -->
+          <div class="timeline-item reveal">
+            <div class="timeline-dot"></div>
+            <div class="md:w-1/2 md:pr-12 md:text-right">
+              <div class="photo-frame inline-block w-full max-w-xs ml-auto md:ml-0">
+                <img src="https://uploads.onecompiler.io/44dkwf9bd/44dkqsedz/WhatsApp%20Image%202026-02-14%20at%2021.57.02.jpeg" alt="Pertemuan Pertama">
+                  <svg class="w-12 h-12 opacity-50" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                  </svg>
+                </div>
+              </div>
+            </div>
+            <div class="md:w-1/2 md:pl-12 mt-4 md:mt-0">
+              <span class="text-[var(--accent)] text-sm font-semibold">Pertemuan Pertama</span>
+              <h3 class="font-display text-2xl text-[var(--fg)] mt-1">Saat Aku Lihat Kamu</h3>
+              <p class="text-[var(--muted)] mt-2">Aku masih ingat jelas hari itu. Tidak ada yang spesial dari hari itu, sampai akhirnya kamu muncul. Saat itu aku tidak menyangka kalau orang yang kupandang sebentar itu akan menjadi bagian besar dalam hidupku.</p>
+            </div>
+          </div>
+
+          <div class="timeline-item reveal">
+            <div class="timeline-dot"></div>
+            <div class="md:w-1/2 md:pr-12 md:text-right md:ml-auto">
+              <span class="text-[var(--accent)] text-sm font-semibold">Percakapan Pertama</span>
+              <h3 class="font-display text-2xl text-[var(--fg)] mt-1">Dari Hal Sepele</h3>
+              <p class="text-[var(--muted)] mt-2">Percakapan pertama kita? Cuma soal hal random yang bahkan aku sudah lupa. Tapi yang aku ingat jelas adalah rasa penasaran dan kenyamanan yang aneh. Kayak kenal lama, padahal baru kenal.</p>
+            </div>
+          </div>
+
+          <div class="timeline-item reveal">
+            <div class="timeline-dot"></div>
+            <div class="md:w-1/2 md:pr-12">
+              <div class="photo-frame inline-block w-full max-w-xs">
+                <img src="https://uploads.onecompiler.io/44dkwf9bd/44dkqsedz/WhatsApp%20Image%202026-02-14%20at%2022.16.29.jpeg" alt="Resmi menjadi kita">
+                  <svg class="w-12 h-12 opacity-50" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                  </svg>
+                </div>
+              </div>
+            </div>
+            <div class="md:w-1/2 md:pl-12 mt-4 md:mt-0">
+              <span class="text-[var(--accent)] text-sm font-semibold">Menjadi Kita</span>
+              <h3 class="font-display text-2xl text-[var(--fg)] mt-1">Resmi Bersama</h3>
+              <p class="text-[var(--muted)] mt-2">Hari itu masih terasa seperti kemarin. Degup jantung yang tidak bisa berbohong. Senyum yang tidak bisa ku tahan. Dari "kamu" dan "aku", jadi "kita". Best decision ever.</p>
+            </div>
+          </div>
+
+          <div class="timeline-item reveal">
+            <div class="timeline-dot" style="background: var(--gold);"></div>
+            <div class="md:w-1/2 md:pr-12 md:text-right md:ml-auto">
+              <span class="text-[var(--gold)] text-sm font-semibold">Sekarang</span>
+              <h3 class="font-display text-2xl text-[var(--fg)] mt-1">Sudah Tidak Menjadi Kita</h3>
+              <p class="text-[var(--muted)] mt-2">Walaupun kita sudah tidak bersama, namun kenangan saat bersamamu terasa seperti ingatan yang tidak ingin kuhapus. Ada tawa, ada drama kecil, ada perjuangan. Tapi yang paling kuat selalu rasa syukur. Syukur karna kamu masih ada disini.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Moments Section -->
+    <section class="relative py-24">
+      <div class="section-bg">
+        <div class="deco-blob" style="width: 350px; height: 350px; background: var(--pink-soft); top: 0; left: 10%;"></div>
+      </div>
+      
+      <div class="max-w-5xl mx-auto px-6 relative z-10">
+        <div class="text-center mb-16">
+          <p class="text-[var(--accent)] tracking-wider text-sm mb-2 reveal">BAGIAN 2</p>
+          <h2 class="font-display text-4xl md:text-5xl text-[var(--fg)] reveal reveal-delay-1">Momen Kecil</h2>
+          <p class="text-[var(--muted)] mt-4 reveal reveal-delay-2">Hal-hal sederhana yang sebenarnya paling berharga</p>
+        </div>
+
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div class="moment-card reveal" data-moment="1">
+            <div class="flex items-start gap-3">
+              <span class="text-2xl">☕</span>
+              <div>
+                <h4 class="font-semibold text-[var(--fg)]">Morning Routine</h4>
+                <p class="text-sm text-[var(--muted)] mt-1">Belom ngopi tapi udah ngomel-ngomel. Lalu ngingetin aku buat sarapan. Sikap kepedulianmu yang kayak gini yang bikin aku gemas.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="moment-card reveal reveal-delay-1" data-moment="2">
+            <div class="flex items-start gap-3">
+              <span class="text-2xl">🌙</span>
+              <div>
+                <h4 class="font-semibold text-[var(--fg)]">Good Night</h4>
+                <p class="text-sm text-[var(--muted)] mt-1">Setiap malam tanpa lelah, kamu selalu ucapkan good night. Kadang dengan emoji random, kadang dengan voice note sambil ngantuk. Simple but precious.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="moment-card reveal reveal-delay-2" data-moment="3">
+            <div class="flex items-start gap-3">
+              <span class="text-2xl">🎵</span>
+              <div>
+                <h4 class="font-semibold text-[var(--fg)]">Lagu yang Dikirim</h4>
+                <p class="text-sm text-[var(--muted)] mt-1">"Ini lagu buat kamu" - empat kata yang selalu bikin haru. Kamu tau cara membuat hal kecil terasa sangat spesial.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="moment-card reveal reveal-delay-3" data-moment="4">
+            <div class="flex items-start gap-3">
+              <span class="text-2xl">😄</span>
+              <div>
+                <h4 class="font-semibold text-[var(--fg)]">Candaanmu</h4>
+                <p class="text-sm text-[var(--muted)] mt-1">Meski kadang garing (dan kamu tau itu), kamu tetap coba bikin aku ketawa. Effort itu yang lucu. Okay, sometimes it works.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="moment-card reveal reveal-delay-4" data-moment="5">
+            <div class="flex items-start gap-3">
+              <span class="text-2xl">📱</span>
+              <div>
+                <h4 class="font-semibold text-[var(--fg)]">Random Update</h4>
+                <p class="text-sm text-[var(--muted)] mt-1">Foto makanan, video kucing random, curhat tiba-tiba. Kamu selalu mau share hari-harimu. Rasanya deket, meski jarak memisahkan.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="moment-card reveal reveal-delay-5" data-moment="6">
+            <div class="flex items-start gap-3">
+              <span class="text-2xl">🤗</span>
+              <div>
+                <h4 class="font-semibold text-[var(--fg)]">Kasih Sayang Kamu</h4>
+                <p class="text-sm text-[var(--muted)] mt-1">Yang ini paling kurindukan. Kasih Sayang yang bikin semua masalah kayak hilang sejenak. Safe place, tuh.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Things I Like Section -->
+    <section class="relative py-24" style="background: linear-gradient(180deg, var(--bg) 0%, var(--bg-warm) 100%);">
+      <div class="max-w-3xl mx-auto px-6">
+        <div class="text-center mb-12">
+          <p class="text-[var(--accent)] tracking-wider text-sm mb-2 reveal">BAGIAN 3</p>
+          <h2 class="font-display text-4xl md:text-5xl text-[var(--fg)] reveal reveal-delay-1">Hal yang Kusuka<br>dari Dirimu</h2>
+        </div>
+
+        <div class="letter-paper reveal reveal-delay-2">
+          <p class="text-[var(--fg)] leading-relaxed mb-4">
+            Mungkin sering kali aku nyebelin, tapi ada banyak hal yang sebenarnya diam-diam kusuka dari kamu:
+          </p>
+          
+          <div class="py-4">
+            <span class="like-tag">Cara kamu ketawa</span>
+            <span class="like-tag">Pas lagi serius tapi tetap concern</span>
+            <span class="like-tag">Ukiran smile marks kamu</span>
+            <span class="like-tag">Sifat pelupa yang kadang lucu</span>
+            <span class="like-tag">Cara kamu bilang "sayang"</span>
+            <span class="like-tag">Ketulusanmu</span>
+            <span class="like-tag">Sabar menghadapi dramaaku</span>
+            <span class="like-tag">Support system terbaik</span>
+            <span class="like-tag">Mata yang bersinar pas cerita</span>
+            <span class="like-tag">Segalanya (serius)</span>
+          </div>
+
+          <p class="text-[var(--muted)] text-sm italic">
+            P.S. Jangan jadi sombong ya baca ini. Hehe.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Message Section -->
+    <section class="relative py-24">
+      <div class="section-bg">
+        <div class="deco-blob" style="width: 500px; height: 500px; background: var(--pink); bottom: 0; right: -20%; opacity: 0.3;"></div>
+      </div>
+
+      <div class="max-w-3xl mx-auto px-6 relative z-10">
+        <div class="text-center mb-12">
+          <p class="text-[var(--accent)] tracking-wider text-sm mb-2 reveal">BAGIAN 4</p>
+          <h2 class="font-display text-4xl md:text-5xl text-[var(--fg)] reveal reveal-delay-1">Pesan yang Tersembunyi</h2>
+          <p class="text-[var(--muted)] mt-4 reveal reveal-delay-2">Hal-hal yang mungkin belum pernah terucap</p>
+        </div>
+
+        <div class="space-y-8">
+          <div class="letter-paper reveal">
+            <p class="text-[var(--fg)] leading-relaxed">
+              <span class="font-display text-2xl text-[var(--accent)]">"</span>
+              Kamu tau nggak? Sebelum kamu, aku nggak ngeh sama konsep "rumah". Rumah itu tempat, kan. Tapi sekarang, rumah itu bukan tempat. Rumah itu kamu. Dimanapun kamu ada, itu tempat paling nyaman buatku.
+              <span class="font-display text-2xl text-[var(--accent)]">"</span>
+            </p>
+          </div>
+
+          <div class="letter-paper reveal reveal-delay-1">
+            <p class="text-[var(--fg)] leading-relaxed">
+              <span class="font-display text-2xl text-[var(--accent)]">"</span>
+              Terima kasih masih tetap ada, meski dunia yang kamu jalani masih sering kali bikin kamu meneteskan air mata. Tapi aku bangga sama kamu karna masih bertahan sampai hari ini. Itu berarti banget.
+              <span class="font-display text-2xl text-[var(--accent)]">"</span>
+            </p>
+          </div>
+
+          <div class="letter-paper reveal reveal-delay-2">
+            <p class="text-[var(--fg)] leading-relaxed">
+              <span class="font-display text-2xl text-[var(--accent)]">"</span>
+              Maaf kalau aku belum bisa jadi seseorang yan sempurna. Masih belajar, masih berkembang. Tapi satu yang pasti: setiap usahaku untuk jadi lebih baik, selalu ada kamu di balik alasannya.
+              <span class="font-display text-2xl text-[var(--accent)]">"</span>
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Secret Section Trigger -->
+    <section class="relative py-24" style="background: var(--bg-warm);">
+      <div class="max-w-2xl mx-auto px-6 text-center">
+        <div class="reveal">
+          <p class="text-[var(--muted)] mb-4">Tunggu... ada satu lagi.</p>
+          <h3 class="font-display text-3xl text-[var(--fg)] mb-8">Pesan Rahasia</h3>
+          <button class="secret-btn" id="revealSecret" aria-label="Buka pesan rahasia">
+            Buka Pesan Terakhir
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Surprise Section -->
+    <div id="surprise-section">
+      <section class="relative py-24" style="background: linear-gradient(180deg, var(--accent) 0%, #6B2D2D 100%);">
+        <div class="max-w-3xl mx-auto px-6 text-center text-white">
+          <div class="reveal">
+            <svg class="w-16 h-16 mx-auto mb-6 opacity-80" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+            </svg>
+          </div>
+          
+          <h2 class="font-display text-4xl md:text-6xl mb-8 reveal reveal-delay-1">
+            Untukmu,<br>Yang Tersayang
+          </h2>
+
+          <div class="text-left bg-white/10 backdrop-blur-sm rounded-2xl p-8 mb-8 reveal reveal-delay-2">
+            <p class="leading-relaxed mb-6 opacity-90">
+              Di hari Valentine ini, aku tidak ingin memberikan sekadar bunga atau cokelat yang akan pudar. Aku ingin memberikan sesuatu yang lebih permanen. Sesuatu yang bisa kamu buka kembali di hari-hari ketika kamu lupa betapa berharganya dirimu.
+            </p>
+            <p class="leading-relaxed mb-6 opacity-90">
+              Kamu adalah bukti bahwa cinta tidak perlu sempurna. Cinta cukup hadir, konsisten, dan tulus. Dan kamu sudah memberikan itu semua dengan sangat baik.
+            </p>
+            <p class="leading-relaxed opacity-90">
+              Aku tidak tahu apa yang akan terjadi ke depannya. Tapi satu hal yang aku tahu pasti: aku ingin menjalaninya bersamamu. Apapun yang datang, aku akan selalu ada buat kamu bahkan di saat dunia lagi ga berpihak ke kamu.
+            </p>
+          </div>
+
+          <div class="reveal reveal-delay-3">
+            <p class="text-xl opacity-90 mb-2">Selamat Hari Valentine</p>
+            <p class="font-display text-3xl italic">Dari yang selalu sayang,</p>
+            <p class="font-display text-4xl mt-2 font-semibold">Aku</p>
+          </div>
+
+          <div class="mt-12 reveal reveal-delay-4">
+            <p class="text-sm opacity-60">P.S. Kamu tau kan siapa "Aku" itu? Hehe. Love you.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Footer -->
+    <footer class="py-8 text-center" style="background: var(--bg);">
+      <p class="text-sm text-[var(--muted)]">Dibuat dengan sepenuh hati</p>
+      <p class="text-xs text-[var(--muted)] mt-2 opacity-60">Valentine 2026</p>
+    </footer>
+  </div>
+
+  <script>
+    // Initialize variables first
+    const opening = document.getElementById('opening');
+    const mainContent = document.getElementById('main-content');
+    const openEnvelope = document.getElementById('openEnvelope');
+    const revealSecretBtn = document.getElementById('revealSecret');
+    const surpriseSection = document.getElementById('surprise-section');
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Check if elements exist
+    if (!opening || !mainContent || !openEnvelope || !revealSecretBtn || !surpriseSection) {
+      console.error('Required elements not found');
+    }
+
+    // Opening envelope click handler
+    function handleOpenEnvelope() {
+      opening.classList.add('hidden');
+      mainContent.classList.add('visible');
+      document.body.style.overflow = 'auto';
+      
+      // Initialize reveal observer after content is visible
+      setTimeout(initRevealObserver, 100);
+    }
+
+    openEnvelope.addEventListener('click', handleOpenEnvelope);
+    openEnvelope.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        handleOpenEnvelope();
+      }
+    });
+
+    // Initially prevent scroll
+    document.body.style.overflow = 'hidden';
+
+    // Reveal on scroll observer
+    function initRevealObserver() {
+      const revealElements = document.querySelectorAll('.reveal');
+      
+      const observerOptions = {
+        root: null,
+        rootMargin: '0px',
+        threshold: 0.1
+      };
+
+      const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('active');
+            revealObserver.unobserve(entry.target);
+          }
+        });
+      }, observerOptions);
+
+      revealElements.forEach(el => revealObserver.observe(el));
+    }
+
+    // Moment cards interaction
+    const momentCards = document.querySelectorAll('.moment-card');
+    momentCards.forEach(card => {
+      card.addEventListener('click', function() {
+        this.classList.toggle('opened');
+      });
+    });
+
+    // Secret reveal button
+    let confettiCreated = false;
+
+    function createConfetti() {
+      if (confettiCreated || prefersReducedMotion) return;
+      confettiCreated = true;
+
+      const container = document.createElement('div');
+      container.className = 'confetti';
+      document.body.appendChild(container);
+
+      const colors = ['#E8B4B8', '#C48484', '#8B3A3A', '#F2D5D8', '#C9A86C'];
+      const shapes = ['❤', '♥', '♡'];
+
+      for (let i = 0; i < 50; i++) {
+        const heart = document.createElement('span');
+        heart.className = 'heart-confetti';
+        heart.textContent = shapes[Math.floor(Math.random() * shapes.length)];
+        heart.style.left = Math.random() * 100 + 'vw';
+        heart.style.color = colors[Math.floor(Math.random() * colors.length)];
+        heart.style.fontSize = (Math.random() * 20 + 10) + 'px';
+        heart.style.animationDelay = Math.random() * 2 + 's';
+        container.appendChild(heart);
+      }
+
+      setTimeout(() => {
+        container.remove();
+      }, 5000);
+    }
+
+    revealSecretBtn.addEventListener('click', function() {
+      surpriseSection.classList.add('revealed');
+      createConfetti();
+      
+      // Smooth scroll to surprise
+      setTimeout(() => {
+        surpriseSection.scrollIntoView({ behavior: 'smooth' });
+      }, 300);
+    });
+
+    // Parallax effect on scroll (if reduced motion not preferred)
+    if (!prefersReducedMotion) {
+      let ticking = false;
+      window.addEventListener('scroll', () => {
+        if (!ticking) {
+          window.requestAnimationFrame(() => {
+            const scrolled = window.pageYOffset;
+            const blobs = document.querySelectorAll('.deco-blob');
+            blobs.forEach((blob, index) => {
+              const speed = (index + 1) * 0.02;
+              blob.style.transform = `translateY(${scrolled * speed}px)`;
+            });
+            ticking = false;
+          });
+          ticking = true;
+        }
+      });
+    }
+
+    // Like tags hover sound-like feedback (visual only)
+    const likeTags = document.querySelectorAll('.like-tag');
+    likeTags.forEach(tag => {
+      tag.addEventListener('mouseenter', function() {
+        this.style.transform = 'scale(1.1)';
+      });
+      tag.addEventListener('mouseleave', function() {
+        this.style.transform = 'scale(1)';
+      });
+    });
+
+    // Keyboard accessibility for moment cards
+    momentCards.forEach(card => {
+      card.setAttribute('tabindex', '0');
+      card.setAttribute('role', 'button');
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          card.classList.toggle('opened');
+        }
+      });
+    });
+  </script>
+</body>
+</html>
